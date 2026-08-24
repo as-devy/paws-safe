@@ -1,5 +1,7 @@
 # Paws Safe
 
+![Paws Safe dog](public/imgs/paws-safe.png)
+
 Paws Safe is a peer-to-peer platform that connects pets with people who want to adopt or foster them.
 
 ## Main Features
