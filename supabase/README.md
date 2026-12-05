@@ -1,12 +1,11 @@
-# Supabase seeding
-#
-# 1. Create a project at https://supabase.com
-# 2. Copy .env.example → .env and fill URL + service role key
-# 3. In Supabase SQL Editor, run:
-#      supabase/migrations/001_init.sql
-# 4. Seed data (pick one):
-#      A) npm run seed
-#      B) paste supabase/seed.sql into the SQL Editor
-#
-# Seed emails all use @seed.pawssafe.local
-# Shared demo password: Password123!
+# Supabase setup
+
+1. Create a project at https://supabase.com
+2. Copy `.env.example` to `.env` and fill in the values.
+3. In the Supabase SQL Editor, run `supabase/migrations/001_init.sql`.
+4. Optional demo data: `npm run seed`.
+   - Set `SEED_PASSWORD` in `.env` to choose the demo password. If you leave it
+     empty, a random one is generated and printed once at the end of the run.
+   - Seeded accounts use the `@seed.pawssafe.local` domain and are cleared and
+     recreated on each run. Passwords are stored as bcrypt hashes.
+   - Never run the seed against a production project.

@@ -52,7 +52,9 @@ export default function ChatProvider({ children }: { children: ReactNode }) {
   const [loadingInbox, setLoadingInbox] = useState(false);
   const panelRef = useRef(panel);
   const activeRef = useRef(active);
+  // eslint-disable-next-line react-hooks/refs -- intentional: latest-value ref pattern for stable callbacks
   panelRef.current = panel;
+  // eslint-disable-next-line react-hooks/refs -- intentional: latest-value ref pattern for stable callbacks
   activeRef.current = active;
 
   const applyInbox = useCallback((inbox: ChatInbox) => {

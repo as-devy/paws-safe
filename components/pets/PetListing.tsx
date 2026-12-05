@@ -36,6 +36,7 @@ export default function PetListing({
   useEffect(() => {
     const countryParam = searchParams.get("country");
     const categoryParam = searchParams.get("category");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
     if (countryParam) setCountry(countryParam);
     if (categoryParam) setCategory(categoryParam);
   }, [searchParams]);

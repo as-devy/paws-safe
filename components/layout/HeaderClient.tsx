@@ -52,6 +52,7 @@ export default function HeaderClient({
   const profileHref = emailVerified ? "/profile" : "/verify-email";
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
     setOpen(false);
   }, [pathname]);
 

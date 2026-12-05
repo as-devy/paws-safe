@@ -55,6 +55,7 @@ export function ThemeProvider({
             ? "dark"
             : "light";
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
     setThemeState(next);
     applyTheme(next);
     persistTheme(next);

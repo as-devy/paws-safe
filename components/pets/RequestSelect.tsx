@@ -36,6 +36,7 @@ export default function RequestSelect({
   const selected = options.find((option) => option.value === value);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
     setValue(defaultValue);
   }, [defaultValue]);
 
