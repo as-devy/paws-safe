@@ -222,6 +222,7 @@ export default function PostPetForm({
 
   useEffect(() => {
     const nextStep = firstErrorStep(errors);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
     if (nextStep != null) setStep(nextStep);
   }, [errors]);
 

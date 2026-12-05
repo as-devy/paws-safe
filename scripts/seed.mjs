@@ -6,9 +6,12 @@
  *   2. Run schema once: paste supabase/migrations/001_init.sql in SQL Editor
  *   3. npm run seed
  *
- * Prefer the SQL file (supabase/seed.sql) if you only want the SQL Editor.
+ * Optional: SEED_PASSWORD sets the demo password; otherwise one is generated
+ * for each run and printed once.
  */
 
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -63,15 +66,22 @@ const supabase = createClient(url, serviceKey, {
 });
 
 const SEED_DOMAIN = "@seed.pawssafe.local";
+const ADMIN_EMAIL = `admin${SEED_DOMAIN}`;
+
+// Demo password comes from SEED_PASSWORD, or is generated for this run only.
+const GENERATED_PASSWORD = !process.env.SEED_PASSWORD;
+const DEMO_PASSWORD =
+  process.env.SEED_PASSWORD || randomBytes(12).toString("base64url");
+const DEMO_PASSWORD_HASH = bcrypt.hashSync(DEMO_PASSWORD, 10);
 
 const users = [
   {
     username: "sara_admin",
-    email: `sara.admin${SEED_DOMAIN}`,
+    email: ADMIN_EMAIL,
     phone: "+201001111111",
     country: "egypt",
     city: "Cairo",
-    password: "Password123!",
+    password: DEMO_PASSWORD_HASH,
     role: "admin",
     verification_status: "approved",
     email_verified: true,
@@ -82,7 +92,7 @@ const users = [
     phone: "+201002222222",
     country: "egypt",
     city: "Giza",
-    password: "Password123!",
+    password: DEMO_PASSWORD_HASH,
     role: "user",
     verification_status: "approved",
     email_verified: true,
@@ -93,7 +103,7 @@ const users = [
     phone: "+201003333333",
     country: "egypt",
     city: "Alexandria",
-    password: "Password123!",
+    password: DEMO_PASSWORD_HASH,
     role: "user",
     verification_status: "approved",
     email_verified: true,
@@ -104,7 +114,7 @@ const users = [
     phone: "+201004444444",
     country: "egypt",
     city: "Cairo",
-    password: "Password123!",
+    password: DEMO_PASSWORD_HASH,
     role: "user",
     verification_status: "pending",
     email_verified: true,
@@ -115,7 +125,7 @@ const users = [
     phone: "+447700900123",
     country: "united kingdom",
     city: "London",
-    password: "Password123!",
+    password: DEMO_PASSWORD_HASH,
     role: "user",
     verification_status: "pending",
     email_verified: true,
@@ -126,7 +136,7 @@ const users = [
     phone: "+201005555555",
     country: "egypt",
     city: "Mansoura",
-    password: "Password123!",
+    password: DEMO_PASSWORD_HASH,
     role: "user",
     verification_status: "approved",
     email_verified: true,
@@ -380,7 +390,7 @@ async function main() {
   );
 
   const ids = {
-    sara: byEmail[`sara.admin${SEED_DOMAIN}`],
+    sara: byEmail[ADMIN_EMAIL],
     omar: byEmail[`omar${SEED_DOMAIN}`],
     nada: byEmail[`nada${SEED_DOMAIN}`],
     karim: byEmail[`karim${SEED_DOMAIN}`],
@@ -498,7 +508,11 @@ async function main() {
   console.log(`  users:         ${insertedUsers.length}`);
   console.log(`  pets:          ${insertedPets.length}`);
   console.log(`  pet_requests:  ${insertedRequests.length}`);
-  console.log("\nDemo logins (password for all: Password123!):");
+  console.log(
+    GENERATED_PASSWORD
+      ? `\nDemo logins (generated password for this run, shown once): ${DEMO_PASSWORD}`
+      : "\nDemo logins (password is the SEED_PASSWORD you set):",
+  );
   for (const u of users) {
     console.log(`  ${u.email}  (${u.role}, ${u.verification_status})`);
   }

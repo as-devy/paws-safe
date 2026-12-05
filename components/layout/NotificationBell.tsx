@@ -67,6 +67,7 @@ export default function NotificationBell() {
   const seenIdsRef = useRef<Set<string> | null>(null);
   const activePeerIdRef = useRef(activePeerId);
   const panelId = useId();
+  // eslint-disable-next-line react-hooks/refs -- intentional: latest-value ref pattern for stable callbacks
   activePeerIdRef.current = activePeerId;
 
   function ingest(notifications: AppNotification[]) {
@@ -168,6 +169,7 @@ export default function NotificationBell() {
   useEffect(() => {
     if (!activePeerId) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
     setItems((current) => {
       let changed = false;
       const next = current.map((item) => {

@@ -87,3 +87,12 @@ Paws Safe is a peer-to-peer platform that connects pets with people who want to 
 | Images | ImgBB HTTP API | Pet photo hosting |
 | Fonts | Google Fonts: Nunito and Outfit | Interface typography |
 | Development tools | ESLint, PostCSS, Tailwind CSS | Code quality and CSS processing |
+
+## Getting Started
+
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env` and fill in the values (see `supabase/README.md` for the database and optional demo data).
+3. Start the dev server: `npm run dev`
+4. Check code quality: `npm run lint`
+
+Never commit `.env` or real credentials. Demo accounts from `npm run seed` use a password you set in `SEED_PASSWORD` or one generated for that run.
