@@ -19,6 +19,11 @@ function supabaseAnonKey() {
 export function getSiteUrl() {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (fromEnv) return fromEnv.replace(/\/$/, "");
+  // Preview deployments: use the branch URL Vercel provides.
+  const branchUrl = process.env.VERCEL_BRANCH_URL?.trim();
+  if (branchUrl) return `https://${branchUrl}`;
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) return `https://${vercelUrl}`;
   return "http://localhost:3000";
 }
 

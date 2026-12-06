@@ -10,7 +10,12 @@ export const metadata: Metadata = {
   description: "Confirm your email to send foster and adoption requests.",
 };
 
-export default async function VerifyEmailPage() {
+export default async function VerifyEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mail?: string }>;
+}) {
+  const { mail } = await searchParams;
   const session = await auth();
   if (!session?.user) {
     redirect("/login?callbackUrl=/verify-email");
@@ -24,7 +29,10 @@ export default async function VerifyEmailPage() {
       <Header />
       <main className="pt-[40px]">
         <AuthShell mode="verify">
-          <VerifyEmailForm email={session.user.email} />
+          <VerifyEmailForm
+            email={session.user.email}
+            sendFailed={mail === "failed"}
+          />
         </AuthShell>
       </main>
     </>

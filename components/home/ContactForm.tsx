@@ -4,21 +4,32 @@ import Image from "next/image";
 import { FormEvent, useState } from "react";
 import { LoaderCircle, Mail, MessageCircle, Send, UserRound } from "lucide-react";
 import SiteToast from "@/components/ui/SiteToast";
+import { sendContactMessage, type ContactResult } from "@/lib/contact-actions";
 
 export default function ContactForm() {
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     setSending(true);
-    window.setTimeout(() => {
+    setError(null);
+    setToast(false);
+    let result: ContactResult;
+    try {
+      result = await sendContactMessage(new FormData(form));
+    } catch {
+      result = { ok: false, message: "Could not send your message. Please try again." };
+    }
+    setSending(false);
+    if (result.ok) {
       form.reset();
-      setSending(false);
-      setToast(false);
       window.requestAnimationFrame(() => setToast(true));
-    }, 600);
+    } else {
+      setError(result.message);
+    }
   }
 
   return (
@@ -87,6 +98,20 @@ export default function ContactForm() {
               required
             />
           </label>
+
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
+          {error ? (
+            <p className="text-sm text-red-500" role="alert">
+              {error}
+            </p>
+          ) : null}
 
           <button
             type="submit"

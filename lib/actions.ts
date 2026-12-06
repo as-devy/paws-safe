@@ -209,7 +209,7 @@ export async function signUp(
         };
     }
 
-    await sendSignupVerificationEmail(normalizedEmail, password);
+    const mail = await sendSignupVerificationEmail(normalizedEmail, password);
 
     try {
         await signIn("credentials", {
@@ -227,7 +227,7 @@ export async function signUp(
         throw error;
     }
 
-    redirect("/verify-email");
+    redirect(mail.ok ? "/verify-email" : "/verify-email?mail=failed");
 }
 
 const CompleteProfileSchema = z.object({

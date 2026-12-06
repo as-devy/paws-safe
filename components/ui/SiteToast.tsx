@@ -16,6 +16,7 @@ export default function SiteToast({ message, onClose }: SiteToastProps) {
   onCloseRef.current = onClose;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
     setMounted(true);
     const show = window.requestAnimationFrame(() => setOpen(true));
     const hide = window.setTimeout(() => dismiss(), 4200);

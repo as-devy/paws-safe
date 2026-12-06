@@ -124,19 +124,16 @@ export async function fetchFosterPets() {
 }
 
 export async function fetchEmergencyPets(limit = 3): Promise<Pet[]> {
-  try {
-    const rows = await prisma.pets.findMany({
-      where: { emergency: true },
-      orderBy: { created_at: "desc" },
-      take: limit,
-      include: petListInclude,
-    });
+  // Database errors are not swallowed: they reach the app error boundary
+  // instead of looking like "no urgent listings".
+  const rows = await prisma.pets.findMany({
+    where: { emergency: true },
+    orderBy: { created_at: "desc" },
+    take: limit,
+    include: petListInclude,
+  });
 
-    return rows.map(mapPetRow);
-  } catch (error) {
-    console.error("fetchEmergencyPets: database unavailable", error);
-    return [];
-  }
+  return rows.map(mapPetRow);
 }
 
 export type ProfileUser = {

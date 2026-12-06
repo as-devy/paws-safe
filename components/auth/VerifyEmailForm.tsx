@@ -5,9 +5,21 @@ import { Mail, RefreshCw } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { resendVerificationEmail } from "@/lib/actions";
 
-export default function VerifyEmailForm({ email }: { email?: string | null }) {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [message, setMessage] = useState<string | null>(null);
+export default function VerifyEmailForm({
+  email,
+  sendFailed = false,
+}: {
+  email?: string | null;
+  sendFailed?: boolean;
+}) {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    sendFailed ? "error" : "idle",
+  );
+  const [message, setMessage] = useState<string | null>(
+    sendFailed
+      ? "We could not send the confirmation email. Press Resend link to try again."
+      : null,
+  );
 
   async function onResend() {
     setStatus("sending");
@@ -31,14 +43,14 @@ export default function VerifyEmailForm({ email }: { email?: string | null }) {
         <p className="auth-form__kicker">One more step</p>
         <h2>Verify your email</h2>
         <p>
-          We sent a confirmation link
+          {sendFailed ? "Your account is ready, but the confirmation link" : "We sent a confirmation link"}
           {email ? (
             <>
               {" "}
               to <strong>{email}</strong>
             </>
           ) : null}
-          . Open it to unlock your profile, plus foster and adoption requests.
+          {sendFailed ? " was not sent yet" : ""}. Open the link to unlock your profile, plus foster and adoption requests.
         </p>
       </div>
 

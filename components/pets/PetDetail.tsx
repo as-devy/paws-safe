@@ -52,7 +52,6 @@ export default function PetDetail({
   isLoggedIn = false,
   isOwner = false,
   requestStatus = null,
-  requestId = null,
   emailVerified = true,
   viewerId = null,
   poster = null,

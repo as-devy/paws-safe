@@ -35,6 +35,7 @@ export default function ChatThreadDialog({
 
   useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
     setLoading(true);
     setThread(null);
     setError(null);
