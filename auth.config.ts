@@ -36,6 +36,10 @@ export const authConfig = {
         return isLoggedIn;
       }
 
+      if (pathname.startsWith("/settings")) {
+        return isLoggedIn;
+      }
+
       if (pathname.startsWith("/admin")) {
         return isLoggedIn;
       }
