@@ -6,6 +6,7 @@ import {
   requestPasswordReset,
   resetPasswordWithToken,
 } from "@/lib/password-reset";
+import { limitByIp, limitByKey, tooManyAttempts } from "@/lib/rate-limit";
 
 export type ForgotPasswordState = {
   message?: string | null;
@@ -36,6 +37,17 @@ export async function requestPasswordResetAction(
       message: "Check the email address and try again.",
       values,
     };
+  }
+
+  // Each request sends an email; keep it to 3 per hour per address and per
+  // account so the form cannot be used to flood someone's inbox.
+  const ipLimit = await limitByIp("password-reset", 3, 60 * 60);
+  if (!ipLimit.ok) {
+    return { message: tooManyAttempts(ipLimit.retryAfterSeconds), values };
+  }
+  const emailLimit = await limitByKey("password-reset:email", validated.data.email, 3, 60 * 60);
+  if (!emailLimit.ok) {
+    return { message: tooManyAttempts(emailLimit.retryAfterSeconds), values };
   }
 
   const result = await requestPasswordReset(validated.data.email);

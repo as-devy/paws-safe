@@ -104,7 +104,9 @@ export default function LoginForm({
           </button>
         </div>
         <p className="mt-2 text-sm">
-          <Link href="/forgot-password">Forgot your password?</Link>
+          <Link href="/forgot-password" className="auth-forgot">
+            Forgot your password?
+          </Link>
         </p>
         <div id="password-error" aria-live="polite" aria-atomic="true">
           {errors?.password?.map((error) => (

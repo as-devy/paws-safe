@@ -3,6 +3,7 @@ import { authConfig } from "./auth.config";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
+import { sessionIsStillValid } from "@/lib/session-guard";
 import bcrypt from "bcrypt";
 
 async function getUser(email: string) {
@@ -44,6 +45,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
         const user = await getUser(email);
         if (!user?.password) return null;
+        if (user.banned_at) return null;
 
         const passwordsMatch = await bcrypt.compare(password, user.password);
         if (!passwordsMatch) {
@@ -98,6 +100,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           });
         }
 
+        if (dbUser.banned_at) return false;
+
         user.id = dbUser.id;
         user.profileComplete = isProfileComplete(dbUser);
         user.isEmailVerified = true;
@@ -126,13 +130,17 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
               phone: true,
               country: true,
               city: true,
+              banned_at: true,
             },
           });
-          if (row) {
-            token.isEmailVerified = Boolean(row.email_verified);
-            token.role = row.role === "admin" ? "admin" : "user";
-            token.profileComplete = isProfileComplete(row);
+          // Deleted or banned accounts lose their session right away: returning
+          // null clears the cookie instead of trusting a stale token.
+          if (!sessionIsStillValid(row)) {
+            return null;
           }
+          token.isEmailVerified = Boolean(row!.email_verified);
+          token.role = row!.role === "admin" ? "admin" : "user";
+          token.profileComplete = isProfileComplete(row!);
         } catch {
           /* keep previous token value */
         }

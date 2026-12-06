@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { sendMail } from "@/lib/mailer";
+import { limitByIp, tooManyAttempts } from "@/lib/rate-limit";
 
 const ContactSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name.").max(100),
@@ -26,6 +27,12 @@ export async function sendContactMessage(formData: FormData): Promise<ContactRes
   });
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the form." };
+  }
+
+  // Every accepted message sends real mail, so keep the tap small.
+  const limit = await limitByIp("contact", 3, 60 * 60);
+  if (!limit.ok) {
+    return { ok: false, message: tooManyAttempts(limit.retryAfterSeconds) };
   }
 
   const { name, email, topic, message } = parsed.data;

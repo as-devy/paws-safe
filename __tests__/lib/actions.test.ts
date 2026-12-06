@@ -19,6 +19,12 @@ jest.mock("@/lib/email-verification", () => ({
   resendSignupVerificationEmail: jest.fn(),
   sendSignupVerificationEmail: (...a: unknown[]) => sendSignupVerificationEmail(...a),
 }));
+jest.mock("@/lib/rate-limit", () => ({
+  limitByIp: jest.fn(async () => ({ ok: true })),
+  limitByKey: jest.fn(async () => ({ ok: true })),
+  tooManyAttempts: (seconds: number) => `Too many attempts. Try again in ${seconds} seconds.`,
+  clientIp: jest.fn(),
+}));
 jest.mock("@/lib/pets-server", () => ({}));
 jest.mock("@/lib/requests-server", () => ({}));
 jest.mock("@/lib/chat-server", () => ({}));
@@ -37,6 +43,7 @@ jest.mock("next-auth", () => ({ AuthError: class AuthError extends Error {} }));
 import { redirect } from "next/navigation";
 
 import { signUp } from "@/lib/actions";
+import { limitByIp, limitByKey } from "@/lib/rate-limit";
 
 const redirectMock = redirect as unknown as jest.Mock;
 
@@ -132,5 +139,27 @@ describe("signUp validation", () => {
     const result = await signUp(undefined, form());
     expect(result.message).toBe("Database error: failed to create account.");
     expect(sendSignupVerificationEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe("signUp rate limiting", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    findFirst.mockResolvedValue(null);
+    hash.mockResolvedValue("hashed");
+  });
+
+  it("refuses a signup from an address that hit the limit", async () => {
+    (limitByIp as jest.Mock).mockResolvedValueOnce({ ok: false, retryAfterSeconds: 900 });
+    const result = await signUp(undefined, form());
+    expect(result.message).toBe("Too many attempts. Try again in 900 seconds.");
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("refuses a signup that keeps reusing one email address", async () => {
+    (limitByKey as jest.Mock).mockResolvedValueOnce({ ok: false, retryAfterSeconds: 3600 });
+    const result = await signUp(undefined, form());
+    expect(result.message).toBe("Too many attempts. Try again in 3600 seconds.");
+    expect(create).not.toHaveBeenCalled();
   });
 });
