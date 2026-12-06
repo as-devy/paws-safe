@@ -95,4 +95,7 @@ Paws Safe is a peer-to-peer platform that connects pets with people who want to 
 3. Start the dev server: `npm run dev`
 4. Check code quality: `npm run lint`
 
+Email confirmation is on by default. Set `REQUIRE_EMAIL_VERIFICATION=false` to let new accounts
+sign in immediately, with no confirmation email sent.
+
 Never commit `.env` or real credentials. Demo accounts from `npm run seed` use a password you set in `SEED_PASSWORD` or one generated for that run.

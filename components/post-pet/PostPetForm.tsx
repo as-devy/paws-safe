@@ -15,6 +15,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { COUNTRIES } from "@/lib/countries";
+import { preparePhoto } from "@/lib/image-upload";
 import { SelectField, SelectItem } from "@/components/ui/SelectField";
 import { postPet, updatePet, type CreatePetState } from "@/lib/actions";
 import { CATEGORY_FILTERS, normalizeCategory, type Pet } from "@/lib/pets";
@@ -205,6 +206,7 @@ export default function PostPetForm({
   const [step, setStep] = useState<Step>(0);
   const [form, setForm] = useState<FormState>(() => petToForm(pet));
   const [preview, setPreview] = useState<string | null>(pet?.img || null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [fileLabel, setFileLabel] = useState(
     pet?.img ? "Current photo" : "Add a clear photo",
   );
@@ -230,17 +232,20 @@ export default function PostPetForm({
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  function onPickImage(file?: File | null) {
+  async function onPickImage(file?: File | null) {
     if (!file) {
       setFileLabel("No file selected");
       return;
     }
     setFileLabel(shortenFileName(file.name));
-    const reader = new FileReader();
-    reader.onload = () => {
-      setPreview(String(reader.result ?? ""));
-    };
-    reader.readAsDataURL(file);
+    setPhotoError(null);
+    const result = await preparePhoto(file);
+    if (result.error) {
+      setPhotoError(result.error);
+      setPreview(null);
+      return;
+    }
+    setPreview(result.dataUrl ?? null);
   }
 
   function goNext() {
@@ -361,6 +366,7 @@ export default function PostPetForm({
                 </button>
                 <p className="post-dropzone__meta">{fileLabel}</p>
                 <FieldErrors messages={errors?.img} />
+                {photoError ? <FieldErrors messages={[photoError]} /> : null}
 
                 <p className="post-label">I am posting for</p>
                 <div className="post-type-grid">

@@ -9,6 +9,14 @@ export const authConfig = {
       const isLoggedIn = !!auth?.user;
       const { pathname } = nextUrl;
 
+      const isPasswordHelp =
+        pathname.startsWith("/forgot-password") ||
+        pathname.startsWith("/reset-password");
+
+      // Password help must work whether or not someone is signed in: a stale
+      // session is exactly when people need it.
+      if (isPasswordHelp) return true;
+
       const isAuthPage =
         pathname.startsWith("/login") || pathname.startsWith("/signup");
       const isCompleteProfile = pathname.startsWith("/complete-profile");
@@ -25,6 +33,10 @@ export const authConfig = {
       }
 
       if (pathname.startsWith("/profile")) {
+        return isLoggedIn;
+      }
+
+      if (pathname.startsWith("/settings")) {
         return isLoggedIn;
       }
 

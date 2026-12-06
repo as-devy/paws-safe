@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowUpRight,
+  Ban,
   CheckCircle2,
   Mail,
   PawPrint,
@@ -15,7 +16,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { adminDeletePet, adminDeleteUser } from "@/lib/actions";
+import { adminDeletePet, adminDeleteUser, adminSetUserBanned } from "@/lib/actions";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { formatRelativeTime } from "@/lib/notifications";
 import {
@@ -352,6 +353,7 @@ function UsersTable({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [target, setTarget] = useState<AdminUserRow | null>(null);
+  const [banTarget, setBanTarget] = useState<AdminUserRow | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (users.length === 0) {
@@ -420,6 +422,7 @@ function UsersTable({
                     <span className={`admin-pill ${user.emailVerified ? "is-open" : "is-pending"}`}>
                       {user.emailVerified ? "Email verified" : "Unverified"}
                     </span>
+                    {user.bannedAt ? <span className="admin-pill is-urgent">Banned</span> : null}
                   </div>
                 </td>
                 <td>{user.listingCount}</td>
@@ -448,6 +451,26 @@ function UsersTable({
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
+                    <button
+                      type="button"
+                      className={`admin-icon-btn ${user.bannedAt ? "" : "is-danger"}`}
+                      aria-label={user.bannedAt ? `Unban ${user.name}` : `Ban ${user.name}`}
+                      disabled={isSelf}
+                      title={
+                        isSelf
+                          ? "You cannot ban your own account"
+                          : user.bannedAt
+                            ? `Unban ${user.name}`
+                            : `Ban ${user.name}`
+                      }
+                      onClick={() => {
+                        if (isSelf) return;
+                        setError(null);
+                        setBanTarget(user);
+                      }}
+                    >
+                      <Ban className="h-4 w-4" />
+                    </button>
                     <Link href={userProfileHref(user.id)} className="admin-icon-btn admin-icon-btn--view" aria-label={`View ${user.name}`}>
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
@@ -458,6 +481,35 @@ function UsersTable({
           })}
         </tbody>
       </table>
+      {banTarget ? (
+        <ConfirmModal
+          title={banTarget.bannedAt ? `Unban ${titleCase(banTarget.name)}?` : `Ban ${titleCase(banTarget.name)}?`}
+          description={
+            banTarget.bannedAt
+              ? "They will be able to sign in and use the site again."
+              : "They are signed out everywhere and cannot sign in again until you unban them. Their listings stay up."
+          }
+          confirmLabel={banTarget.bannedAt ? "Unban user" : "Ban user"}
+          tone={banTarget.bannedAt ? "primary" : "danger"}
+          icon={<Ban className="h-5 w-5" />}
+          pending={pending}
+          onCancel={() => setBanTarget(null)}
+          onConfirm={() => {
+            const nextBanned = !banTarget.bannedAt;
+            const targetId = banTarget.id;
+            startTransition(async () => {
+              const result = await adminSetUserBanned(targetId, nextBanned);
+              if (!result.ok) {
+                setError(result.message ?? "Could not update this account.");
+                setBanTarget(null);
+                return;
+              }
+              setBanTarget(null);
+              router.refresh();
+            });
+          }}
+        />
+      ) : null}
       {target ? (
         <ConfirmModal
           title={`Delete ${titleCase(target.name)}?`}

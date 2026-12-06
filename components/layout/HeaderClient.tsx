@@ -12,6 +12,7 @@ import {
   Upload,
   Phone,
   ShieldCheck,
+  Settings,
   X,
 } from "lucide-react";
 import ThemeToggle from "@/components/theme/ThemeToggle";
@@ -131,6 +132,14 @@ export default function HeaderClient({
               >
                 <PetOwnerIcon className="h-5 w-5" />
               </Link>
+              <Link
+                href="/settings"
+                className={`notif-trigger${isActivePath(pathname, "/settings") ? " is-open" : ""}`}
+                aria-label="Account settings"
+                title="Account settings"
+              >
+                <Settings className="h-5 w-5" />
+              </Link>
               <SignOutButton />
             </div>
           ) : (
@@ -216,6 +225,16 @@ export default function HeaderClient({
                   <PetOwnerIcon className="h-4 w-4" />
                 </span>
                 {emailVerified ? "Profile" : "Verify email"}
+              </Link>
+              <Link
+                href="/settings"
+                onClick={() => setOpen(false)}
+                className={`mobile-drawer__link${isActivePath(pathname, "/settings") ? " is-active" : ""}`}
+              >
+                <span className="mobile-drawer__icon" aria-hidden>
+                  <Settings className="h-4 w-4" />
+                </span>
+                Account settings
               </Link>
               <SignOutButton
                 variant="full"
