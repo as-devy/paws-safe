@@ -10,7 +10,7 @@ jest.mock("nodemailer", () => ({
 
 import { isMailerConfigured, sendMail } from "@/lib/mailer";
 
-const ENV_KEYS = ["SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT"] as const;
+const ENV_KEYS = ["SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "SMTP_FROM"] as const;
 const saved: Record<string, string | undefined> = {};
 let sendMailFn: jest.Mock;
 
@@ -107,6 +107,34 @@ describe("sendMail", () => {
     expect(result).toEqual({
       ok: false,
       message: "Could not send your message. Please try again later.",
+    });
+  });
+});
+
+describe("sender address", () => {
+  beforeEach(() => {
+    process.env.SMTP_USER = "relay-login@smtp-brevo.com";
+    process.env.SMTP_PASS = "key";
+  });
+
+  it("falls back to the SMTP login when SMTP_FROM is not set", async () => {
+    await sendMail(message);
+    expect(sendMailFn.mock.calls[0][0].from).toBe("Paws Safe <relay-login@smtp-brevo.com>");
+  });
+
+  it("uses SMTP_FROM for the From header when it is set", async () => {
+    process.env.SMTP_FROM = "omarelbedwehi@gmail.com";
+    await sendMail(message);
+    expect(sendMailFn.mock.calls[0][0].from).toBe("Paws Safe <omarelbedwehi@gmail.com>");
+    expect(sendMailFn.mock.calls[0][0].auth).toBeUndefined();
+  });
+
+  it("still authenticates with the SMTP login, not the From address", async () => {
+    process.env.SMTP_FROM = "omarelbedwehi@gmail.com";
+    await sendMail(message);
+    expect(createTransport.mock.calls[0][0].auth).toEqual({
+      user: "relay-login@smtp-brevo.com",
+      pass: "key",
     });
   });
 });
