@@ -160,3 +160,9 @@ enum pet_status {
   adoption
   foster
 }
+
+model rate_limits {
+  key          String   @id
+  count        Int      @default(0)
+  window_start DateTime @default(now()) @db.Timestamptz(6)
+}

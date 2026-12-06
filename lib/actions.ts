@@ -38,6 +38,7 @@ import {
     resendSignupVerificationEmail,
     sendSignupVerificationEmail,
 } from "@/lib/email-verification";
+import { limitByIp, limitByKey, tooManyAttempts } from "@/lib/rate-limit";
 import {
     deleteAdminUser,
     updateAdminUser,
@@ -156,6 +157,7 @@ export async function signUp(
 
     const { name, email, password, phone, country, city } = validatedFields.data;
     const normalizedEmail = email.trim().toLowerCase();
+
     const formValues = {
         name,
         email: normalizedEmail,
@@ -165,6 +167,17 @@ export async function signUp(
         country,
         city,
     };
+
+    // Signup is expensive (hashing, email) and a spam target: 5 per hour per
+    // address, 3 per hour per email address.
+    const ipLimit = await limitByIp("signup", 5, 60 * 60);
+    if (!ipLimit.ok) {
+        return { message: tooManyAttempts(ipLimit.retryAfterSeconds), values: formValues };
+    }
+    const emailLimit = await limitByKey("signup:email", normalizedEmail, 3, 60 * 60);
+    if (!emailLimit.ok) {
+        return { message: tooManyAttempts(emailLimit.retryAfterSeconds), values: formValues };
+    }
 
     try {
         const existing = await prisma.users.findFirst({
@@ -362,6 +375,17 @@ export async function authenticate(
             message: "Missing fields. Failed to log in.",
             values: { email, password },
         };
+    }
+
+    // Slow down password guessing: 10 attempts per 15 minutes per address and
+    // 5 per account.
+    const ipLimit = await limitByIp("login", 10, 15 * 60);
+    if (!ipLimit.ok) {
+        return { message: tooManyAttempts(ipLimit.retryAfterSeconds), values: { email, password } };
+    }
+    const emailLimit = await limitByKey("login:email", email.trim(), 5, 15 * 60);
+    if (!emailLimit.ok) {
+        return { message: tooManyAttempts(emailLimit.retryAfterSeconds), values: { email, password } };
     }
 
     try {

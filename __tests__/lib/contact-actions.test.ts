@@ -6,8 +6,15 @@ const sendMail = jest.fn();
 jest.mock("@/lib/mailer", () => ({
   sendMail: (...a: unknown[]) => sendMail(...a),
 }));
+jest.mock("@/lib/rate-limit", () => ({
+  limitByIp: jest.fn(async () => ({ ok: true })),
+  limitByKey: jest.fn(async () => ({ ok: true })),
+  tooManyAttempts: (seconds: number) => `Too many attempts. Try again in ${seconds} seconds.`,
+  clientIp: jest.fn(),
+}));
 
 import { sendContactMessage } from "@/lib/contact-actions";
+import { limitByIp } from "@/lib/rate-limit";
 
 const ENV_KEYS = ["CONTACT_TO", "SMTP_USER"] as const;
 const saved: Record<string, string | undefined> = {};
@@ -110,5 +117,15 @@ describe("sendContactMessage", () => {
     const result = await sendContactMessage(form());
 
     expect(result).toEqual({ ok: false, message: "Could not send your message." });
+  });
+
+  it("refuses a message once the sender hit the hourly limit", async () => {
+    (limitByIp as jest.Mock).mockResolvedValueOnce({ ok: false, retryAfterSeconds: 1200 });
+    const result = await sendContactMessage(form());
+    expect(result).toEqual({
+      ok: false,
+      message: "Too many attempts. Try again in 1200 seconds.",
+    });
+    expect(sendMail).not.toHaveBeenCalled();
   });
 });
