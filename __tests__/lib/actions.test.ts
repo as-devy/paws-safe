@@ -34,8 +34,11 @@ jest.mock("next/navigation", () => ({
 }));
 jest.mock("next-auth", () => ({ AuthError: class AuthError extends Error {} }));
 
-import { signUp } from "@/lib/actions";
 import { redirect } from "next/navigation";
+
+import { signUp } from "@/lib/actions";
+
+const redirectMock = redirect as unknown as jest.Mock;
 
 function form(overrides: Record<string, string> = {}) {
   const data = new FormData();
@@ -58,6 +61,7 @@ describe("signUp validation", () => {
     jest.clearAllMocks();
     findFirst.mockResolvedValue(null);
     hash.mockResolvedValue("hashed");
+    // The signup flow reads mail.ok to decide where to redirect.
     sendSignupVerificationEmail.mockResolvedValue({ ok: true });
     jest.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -113,17 +117,14 @@ describe("signUp validation", () => {
       "sara@example.com",
       "secret123",
     );
+    expect(redirectMock).toHaveBeenCalledWith("/verify-email");
   });
 
-  it("sends the user to verify-email after a successful signup", async () => {
-    await signUp(undefined, form());
-    expect(redirect).toHaveBeenCalledWith("/verify-email");
-  });
-
-  it("flags the verify-email page when the confirmation email fails", async () => {
+  it("still redirects to verification when the email fails to send", async () => {
     sendSignupVerificationEmail.mockResolvedValue({ ok: false });
     await signUp(undefined, form());
-    expect(redirect).toHaveBeenCalledWith("/verify-email?mail=failed");
+    expect(create).toHaveBeenCalled();
+    expect(redirectMock).toHaveBeenCalledWith("/verify-email?mail=failed");
   });
 
   it("returns a database error message when creation fails", async () => {
