@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { auth, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { sendSignupVerificationEmail } from "@/lib/email-verification";
+import { isEmailVerificationRequired } from "@/lib/verification-policy";
 
 export type AccountFormState = {
   ok?: boolean;
@@ -193,18 +194,27 @@ export async function changeEmail(
     };
   }
 
+  const verificationRequired = isEmailVerificationRequired();
   try {
     await prisma.users.update({
       where: { id: account.id },
-      data: { email: nextEmail, email_verified: false },
+      data: { email: nextEmail, email_verified: !verificationRequired },
     });
   } catch {
     return { message: "Could not change your email. Try again." };
   }
 
-  const sent = await sendSignupVerificationEmail(nextEmail, parsed.data.currentPassword);
   revalidatePath("/settings");
   revalidatePath("/profile");
+
+  if (!verificationRequired) {
+    return {
+      ok: true,
+      message: `Email changed to ${nextEmail}. Use it the next time you sign in.`,
+    };
+  }
+
+  const sent = await sendSignupVerificationEmail(nextEmail, parsed.data.currentPassword);
 
   return {
     ok: true,
