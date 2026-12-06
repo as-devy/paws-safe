@@ -5,7 +5,7 @@ import { HeartHandshake, Home, PawPrint } from "lucide-react";
 
 type AuthShellProps = {
   children: ReactNode;
-  mode: "login" | "signup" | "complete" | "verify";
+  mode: "login" | "signup" | "complete" | "verify" | "forgot" | "reset";
 };
 
 const copy = {
@@ -23,6 +23,16 @@ const copy = {
     headline: "Finish your profile",
     support:
       "Add your phone and location so adopters and owners can reach you safely.",
+  },
+  forgot: {
+    headline: "Find your way back",
+    support:
+      "Tell us your email and we will send a one-time link to set a new password.",
+  },
+  reset: {
+    headline: "Choose a new password",
+    support:
+      "Pick something you have not used here before. The link works once and then expires.",
   },
   verify: {
     headline: "Confirm it is really you",
@@ -52,6 +62,16 @@ const journey = {
     { step: "01", title: "Signed in", note: "Google connected" },
     { step: "02", title: "Details", note: "Phone & location" },
     { step: "03", title: "Ready", note: "Start helping pets" },
+  ],
+  forgot: [
+    { step: "01", title: "Email", note: "Tell us the address" },
+    { step: "02", title: "Inbox", note: "Open the link" },
+    { step: "03", title: "Back", note: "Log in again" },
+  ],
+  reset: [
+    { step: "01", title: "Link", note: "One use only" },
+    { step: "02", title: "Choose", note: "New password" },
+    { step: "03", title: "Back", note: "Log in again" },
   ],
   verify: [
     { step: "01", title: "Inbox", note: "Open the email" },

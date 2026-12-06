@@ -8,9 +8,13 @@ import { authenticate, type LoginState } from "@/lib/actions";
 
 type LoginFormProps = {
   callbackUrl?: string;
+  passwordReset?: boolean;
 };
 
-export default function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
+export default function LoginForm({
+  callbackUrl = "/",
+  passwordReset = false,
+}: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const initialState: LoginState = { message: null, errors: {} };
   const [state, formAction] = useActionState(authenticate, initialState);
@@ -63,6 +67,12 @@ export default function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
         </div>
       </div>
 
+      {passwordReset && (
+        <p className="mt-2 text-sm text-emerald-600" role="status">
+          Password updated. Log in with your new password.
+        </p>
+      )}
+
       <div className="auth-field">
         <label htmlFor="login-password">
           <span className="auth-field__icon">
@@ -93,6 +103,9 @@ export default function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
             )}
           </button>
         </div>
+        <p className="mt-2 text-sm">
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </p>
         <div id="password-error" aria-live="polite" aria-atomic="true">
           {errors?.password?.map((error) => (
             <p className="mt-2 text-sm text-red-500" key={error}>
