@@ -9,18 +9,18 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-  searchParams: Promise<{ callbackUrl?: string; reset?: string }>;
+  searchParams: Promise<{ callbackUrl?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const { callbackUrl, reset } = await searchParams;
+  const { callbackUrl } = await searchParams;
 
   return (
     <>
       <Header />
       <main className="pt-[40px]">
         <AuthShell mode="login">
-          <LoginForm callbackUrl={callbackUrl} passwordReset={reset === "1"} />
+          <LoginForm callbackUrl={callbackUrl} />
         </AuthShell>
       </main>
     </>
