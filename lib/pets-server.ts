@@ -2,6 +2,7 @@ import { cache } from "react";
 import "server-only";
 
 import { z } from "zod";
+import { photoDataUrlError } from "@/lib/image-upload";
 import { prisma } from "@/lib/prisma";
 import { pet_status } from "@/lib/generated/prisma/enums";
 import {
@@ -281,7 +282,12 @@ export const CreatePetSchema = z.object({
   streetAddress: requiredString("Street address"),
   city: requiredString("City"),
   postCode: requiredString("Post code"),
-  img: requiredString("Pet photo"),
+  img: z
+    .string()
+    .superRefine((value, ctx) => {
+      const error = photoDataUrlError(value);
+      if (error) ctx.addIssue({ code: "custom", message: error });
+    }),
   description: requiredString("Description"),
   vaccines: z.string().optional(),
   health: z.string().optional(),
