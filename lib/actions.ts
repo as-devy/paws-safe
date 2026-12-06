@@ -39,6 +39,7 @@ import {
     sendSignupVerificationEmail,
 } from "@/lib/email-verification";
 import { limitByIp, limitByKey, tooManyAttempts } from "@/lib/rate-limit";
+import { isEmailVerificationRequired } from "@/lib/verification-policy";
 import {
     deleteAdminUser,
     setAdminUserBanned,
@@ -180,6 +181,8 @@ export async function signUp(
         return { message: tooManyAttempts(emailLimit.retryAfterSeconds), values: formValues };
     }
 
+    const verificationRequired = isEmailVerificationRequired();
+
     try {
         const existing = await prisma.users.findFirst({
             where: { email: { equals: normalizedEmail, mode: "insensitive" } },
@@ -203,7 +206,7 @@ export async function signUp(
                 phone,
                 country,
                 city,
-                email_verified: false,
+                email_verified: !verificationRequired,
             },
         });
     } catch (error) {
@@ -223,7 +226,9 @@ export async function signUp(
         };
     }
 
-    const mail = await sendSignupVerificationEmail(normalizedEmail, password);
+    const mail = verificationRequired
+        ? await sendSignupVerificationEmail(normalizedEmail, password)
+        : { ok: true };
 
     try {
         await signIn("credentials", {
@@ -241,6 +246,9 @@ export async function signUp(
         throw error;
     }
 
+    if (!verificationRequired) {
+        redirect("/profile");
+    }
     redirect(mail.ok ? "/verify-email" : "/verify-email?mail=failed");
 }
 
