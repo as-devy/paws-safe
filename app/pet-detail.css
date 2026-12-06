@@ -1,7 +1,6 @@
 /* Pet detail page — single pet by id */
 
 .pet-detail {
-  min-height: 100%;
   padding-top: 90px;
   padding-bottom: 3rem;
 }
