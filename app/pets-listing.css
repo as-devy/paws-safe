@@ -1,7 +1,6 @@
 /* Listing pages — banner + left filters + pet grid */
 
 .pet-listing {
-  min-height: 100%;
   padding-top: 40px;
   padding-bottom: 2rem;
 }

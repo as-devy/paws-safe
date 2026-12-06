@@ -82,6 +82,13 @@ body {
   
 }
 
+/* The page is a flex column (body). Let main grow with its content instead of
+   relying on a percentage min-height, which can resolve against the viewport
+   and let page content spill past the footer. */
+body > main {
+  flex: 1 0 auto;
+}
+
 /* Keep the document scrollable while a Radix select menu is open. */
 body[data-scroll-locked] {
   overflow-y: auto !important;
@@ -331,6 +338,10 @@ svg {
 /* Footer */
 
 .site-footer {
+  /* Page content that is positioned (card hover transforms, the sticky filter
+     panel) would otherwise paint over the footer. */
+  position: relative;
+  z-index: 1;
   background:
     radial-gradient(ellipse 70% 80% at 0% 0%, rgba(2, 197, 189, 0.18), transparent 55%),
     radial-gradient(ellipse 50% 60% at 100% 100%, rgba(2, 197, 189, 0.1), transparent 50%),
