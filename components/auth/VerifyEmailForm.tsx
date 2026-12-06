@@ -27,7 +27,7 @@ export default function VerifyEmailForm({
     const result = await resendVerificationEmail();
     if (result.ok) {
       setStatus("sent");
-      setMessage("A new verification link is on its way.");
+      setMessage("A new verification link is on its way. Check your spam folder if it does not appear.");
       return;
     }
     setStatus("error");
@@ -51,6 +51,9 @@ export default function VerifyEmailForm({
             </>
           ) : null}
           {sendFailed ? " was not sent yet" : ""}. Open the link to unlock your profile, plus foster and adoption requests.
+        </p>
+        <p className="auth-note">
+          Nothing in a minute or two? Check your spam folder.
         </p>
       </div>
 
