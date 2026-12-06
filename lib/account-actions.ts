@@ -108,7 +108,7 @@ export async function changePassword(
   if (!account.password) {
     return {
       message:
-        "This account signs in with Google, so it has no password to change. Use “Forgot your password?” on the login page to set one.",
+        "This account signs in with Google, so it has no password to change.",
     };
   }
 

@@ -609,17 +609,6 @@ html.dark .auth-field select option {
   flex-shrink: 0;
 }
 
-.auth-forgot {
-  color: var(--muted);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.auth-forgot:hover {
-  color: var(--primary);
-  text-decoration: underline;
-}
-
 .auth-switch {
   margin: 1rem 0 0;
   text-align: center;
