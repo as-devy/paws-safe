@@ -94,6 +94,7 @@ model users {
   verification_status verification_status? @default(pending)
   email_verified      Boolean              @default(false)
   role                user_role            @default(user)
+  banned_at           DateTime?            @db.Timestamptz(6)
   id                  String               @id @default(dbgenerated("generate_base64_id()"))
   pet_requests             pet_requests[]
   pets                     pets[]

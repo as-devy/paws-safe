@@ -14,6 +14,7 @@ export type AdminUserRow = {
   country: string | null;
   role: "admin" | "user";
   emailVerified: boolean;
+  bannedAt: string | null;
   verification: string;
   listingCount: number;
   requestCount: number;
@@ -95,6 +96,7 @@ export async function fetchAdminDashboard(): Promise<AdminDashboardData> {
         country: true,
         role: true,
         email_verified: true,
+        banned_at: true,
         verification_status: true,
         created_at: true,
         _count: {
@@ -125,6 +127,7 @@ export async function fetchAdminDashboard(): Promise<AdminDashboardData> {
     country: user.country,
     role: user.role === "admin" ? "admin" : "user",
     emailVerified: Boolean(user.email_verified),
+    bannedAt: user.banned_at ? user.banned_at.toISOString() : null,
     verification: user.verification_status ?? "pending",
     listingCount: user._count.pets,
     requestCount: user._count.pet_requests,
@@ -302,5 +305,45 @@ export async function deleteAdminUser(
   } catch (error) {
     console.error("Failed to delete user:", error);
     return { ok: false, message: "Could not delete this account." };
+  }
+}
+
+export async function setAdminUserBanned(
+  actorId: string,
+  userId: string,
+  banned: boolean,
+): Promise<AdminMutationResult> {
+  if (!(await userHasAdminRole(actorId))) {
+    return { ok: false, message: "Only admins can ban users." };
+  }
+
+  const id = userId.trim();
+  if (!id) {
+    return { ok: false, message: "Missing user." };
+  }
+  if (id === actorId) {
+    return { ok: false, message: "You cannot ban your own account." };
+  }
+
+  const existing = await prisma.users.findUnique({
+    where: { id },
+    select: { id: true, role: true, banned_at: true },
+  });
+  if (!existing) {
+    return { ok: false, message: "This account no longer exists." };
+  }
+  if (existing.role === "admin" && banned) {
+    return { ok: false, message: "Make this account a regular user before banning it." };
+  }
+
+  try {
+    await prisma.users.update({
+      where: { id },
+      data: { banned_at: banned ? new Date() : null },
+    });
+    return { ok: true };
+  } catch (error) {
+    console.error("Failed to change ban state:", error);
+    return { ok: false, message: "Could not update this account." };
   }
 }

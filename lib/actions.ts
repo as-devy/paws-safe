@@ -41,6 +41,7 @@ import {
 import { limitByIp, limitByKey, tooManyAttempts } from "@/lib/rate-limit";
 import {
     deleteAdminUser,
+    setAdminUserBanned,
     updateAdminUser,
     userHasAdminRole,
 } from "@/lib/admin-server";
@@ -645,6 +646,22 @@ export async function adminDeleteUser(userId: string): Promise<AdminActionState>
         return { ok: false, message: "You must be signed in." };
     }
     const result = await deleteAdminUser(session.user.id, userId);
+    if (!result.ok) {
+        return { ok: false, message: result.message };
+    }
+    revalidatePath("/admin");
+    return { ok: true };
+}
+
+export async function adminSetUserBanned(
+    userId: string,
+    banned: boolean,
+): Promise<AdminActionState> {
+    const session = await auth();
+    if (!session?.user?.id) {
+        return { ok: false, message: "You must be signed in." };
+    }
+    const result = await setAdminUserBanned(session.user.id, userId, banned);
     if (!result.ok) {
         return { ok: false, message: result.message };
     }
