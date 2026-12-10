@@ -609,6 +609,12 @@ html.dark .auth-field select option {
   flex-shrink: 0;
 }
 
+.auth-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
 .auth-forgot {
   color: var(--muted);
   font-weight: 600;
