@@ -109,7 +109,7 @@ export default function Home() {
         <nav className={styles.pathBand} aria-label="Ways to help a pet">
           <div className={styles.wrap}>
             {routes.map(({ href, title, description, icon: Icon }, i) => (
-              <Link key={href} href={href} prefetch={false} className={styles.path}>
+              <Link key={href} href={href} prefetch={false} className={styles.path} data-landing-reveal data-delay={i}>
                 <span className={styles.pathGlyph}><Icon aria-hidden /></span>
                 <span><strong>{title}</strong><small>{description}</small></span>
                 <span className={styles.pathNumber} aria-hidden>0{i + 1}</span>
@@ -134,13 +134,13 @@ export default function Home() {
         <Suspense fallback={null}><BrowseCategories /></Suspense>
         <section className={styles.journey} id="how-it-works" aria-labelledby="journey-title">
           <div className={`${styles.wrap} ${styles.journeyGrid}`}>
-            <div className={styles.journeyArt} data-landing-reveal>
+            <div className={styles.journeyArt} data-landing-reveal data-reveal="left" data-landing-parallax>
               <Image src="/imgs/landing-dog-handover.webp" alt="A person gently petting a grey dog in the grass" fill sizes="(max-width: 740px) 90vw, (max-width: 1300px) 45vw, 530px" />
               <span className={styles.journeyNote}><ShieldCheck size={18} aria-hidden /> PETS FIRST. ALWAYS.</span>
               <a className={styles.journeyCredit} href="https://unsplash.com/photos/WWVvGuMY5pg">Photo: Aldo Houtkamp</a>
             </div>
             <div className={styles.journeyCopy}>
-              <div data-landing-reveal>
+              <div data-landing-reveal data-reveal="right">
                 <p className={styles.kicker}><span className={styles.dot} /> 02 / HOW IT WORKS</p>
                 <h2 id="journey-title">From hello<br />to home<span>.</span></h2>
               </div>
@@ -159,7 +159,7 @@ export default function Home() {
         <LandingClosing />
       </main>
       <footer className={styles.footer}>
-        <div className={styles.wrap}>
+        <div className={styles.wrap} data-landing-reveal>
           <div className={styles.footerTop}>
             <Link href="/" className={styles.wordmark}><PawPrint size={25} aria-hidden /> Paws<span>Safe</span></Link>
             <nav aria-label="Footer"><Link href="/adoption">Adopt</Link><Link href="/foster">Foster</Link><Link href="/post-pet">Post a pet</Link><Link href="/contact"><CircleHelp size={15} aria-hidden /> Contact</Link></nav>

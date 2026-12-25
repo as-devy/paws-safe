@@ -32,7 +32,7 @@ export async function BrowseCategories() {
         </div>
         <div className={styles.categoryGrid}>
           {visible.map(({ key, label, icon: Icon, modes }, index) => (
-            <div className={styles.categoryTile} key={key} data-landing-reveal data-delay={index % 3}>
+            <div className={styles.categoryTile} key={key} data-landing-reveal data-reveal="scale" data-delay={index % 3}>
               <div><Icon aria-hidden size={27} strokeWidth={1.7} /><h3>{label}</h3></div>
               <nav aria-label={`Browse ${label.toLowerCase()}`}>
                 {modes.has("adoption") && <Link prefetch={false} href={`/adoption?category=${key}`}>Adopt <ArrowUpRight aria-hidden size={15} /></Link>}
@@ -64,7 +64,7 @@ export function LandingSafety() {
       </div>
       <div className={styles.safetyGrid}>
         {safety.map(({ icon: Icon, title, text }, index) => (
-          <article className={styles.safetyTile} key={title} data-landing-reveal data-delay={index}>
+          <article className={styles.safetyTile} key={title} data-landing-reveal data-reveal="scale" data-delay={index}>
             <span className={styles.safetyIcon}><Icon aria-hidden size={25} strokeWidth={1.75} /></span>
             <h3>{title}</h3><p>{text}</p>
           </article>
@@ -93,8 +93,8 @@ export function LandingFaq() {
           <Link href="/contact" className={styles.outline}>Ask us a question <ArrowUpRight aria-hidden size={17} /></Link>
         </div>
         <div className={styles.faqItems} data-landing-reveal>
-          {faq.map(({ question, answer }) => (
-            <details key={question}>
+          {faq.map(({ question, answer }, index) => (
+            <details key={question} data-landing-reveal data-delay={index % 3}>
               <summary>{question}<span className={styles.faqIcon}><Plus size={19} aria-hidden /></span></summary>
               <p>{answer}</p>
             </details>
@@ -108,7 +108,7 @@ export function LandingFaq() {
 export function LandingClosing() {
   return (
     <section id="donation" className={styles.closing} aria-labelledby="close-title">
-      <PawPrint className={styles.closingMark} size={390} strokeWidth={.65} aria-hidden />
+      <PawPrint className={styles.closingMark} size={390} strokeWidth={.65} aria-hidden data-landing-parallax />
       <div className={`${styles.wrap} ${styles.closingInner}`}>
         <div data-landing-reveal>
           <p className={styles.kicker}><ShieldCheck size={18} aria-hidden /> TAKE THE FIRST STEP</p>

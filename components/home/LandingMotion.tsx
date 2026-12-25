@@ -27,8 +27,32 @@ export default function LandingMotion() {
     };
     observe();
     const mutations = new MutationObserver(observe);
-    mutations.observe(main, { childList: true, subtree: true });
-    return () => { observer.disconnect(); mutations.disconnect(); };
+    mutations.observe(document.body, { childList: true, subtree: true });
+
+    // Gentle scroll drift for the few decorative pieces that carry it.
+    let frame = 0;
+    const drift = () => {
+      frame = 0;
+      const mid = window.innerHeight / 2;
+      document.querySelectorAll<HTMLElement>("[data-landing-parallax]").forEach((item) => {
+        const box = item.getBoundingClientRect();
+        const progress = (box.top + box.height / 2 - mid) / window.innerHeight;
+        const shift = Math.max(-1, Math.min(1, progress)) * -16;
+        item.style.setProperty("--landing-drift", `${shift.toFixed(2)}px`);
+      });
+    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(drift); };
+    drift();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   return null;
