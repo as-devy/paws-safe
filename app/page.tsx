@@ -2,14 +2,16 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, CircleHelp, Heart, House, PawPrint,
-  ShieldCheck, Sparkles, Upload,
+  ArrowDown, ArrowUpRight, CircleHelp, Heart, House, PawPrint,
+  ShieldCheck, Upload,
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import HeaderClient from "@/components/layout/HeaderClient";
 import HeaderSkeleton from "@/components/layout/HeaderSkeleton";
 import LandingMotion from "@/components/home/LandingMotion";
+import LandingHeroGallery from "@/components/home/LandingHeroGallery";
 import { loadLandingPets } from "@/components/home/landing-data";
+import { BrowseCategories, LandingFaq, LandingSafety, LandingClosing } from "@/components/home/LandingExtras";
 import styles from "./landing.module.css";
 
 const routes = [
@@ -97,16 +99,7 @@ export default function Home() {
                 <a href="#how-it-works" className={styles.inline}>How it works <ArrowUpRight size={17} aria-hidden /></a>
               </div>
             </div>
-            <div className={styles.heroVisual}>
-              <div className={styles.photoMat}>
-                <div className={styles.heroPhoto}>
-                  <Image src="/imgs/benefits.png" alt="A dog and a cat sitting together at home" fill preload sizes="(max-width: 740px) 90vw, (max-width: 1300px) 50vw, 625px" />
-                </div>
-                <span className={styles.photoCorner} aria-hidden>PAWS SAFE / 01</span>
-              </div>
-              <span className={styles.seal} aria-hidden><PawPrint strokeWidth={1.6} /><span>ROOM<br />FOR LOVE</span></span>
-              <div className={styles.photoCaption}><span>01 / A PLACE TO BELONG</span><Heart size={15} aria-hidden /></div>
-            </div>
+            <LandingHeroGallery />
           </div>
         </section>
         <nav className={styles.pathBand} aria-label="Ways to help a pet">
@@ -134,11 +127,13 @@ export default function Home() {
             <LiveListings />
           </Suspense>
         </section>
+        <Suspense fallback={null}><BrowseCategories /></Suspense>
         <section className={styles.journey} id="how-it-works" aria-labelledby="journey-title">
           <div className={`${styles.wrap} ${styles.journeyGrid}`}>
             <div className={styles.journeyArt} data-landing-reveal>
-              <Image src="/imgs/adop.jpg" alt="A person holding their dog close" fill sizes="(max-width: 740px) 90vw, (max-width: 1300px) 45vw, 530px" />
+              <Image src="/imgs/landing-dog-handover.webp" alt="A person gently petting a grey dog in the grass" fill sizes="(max-width: 740px) 90vw, (max-width: 1300px) 45vw, 530px" />
               <span className={styles.journeyNote}><ShieldCheck size={18} aria-hidden /> PETS FIRST. ALWAYS.</span>
+              <a className={styles.journeyCredit} href="https://unsplash.com/photos/WWVvGuMY5pg">Photo: Aldo Houtkamp</a>
             </div>
             <div className={styles.journeyCopy}>
               <div data-landing-reveal>
@@ -155,18 +150,9 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section id="donation" className={`${styles.wrap} ${styles.support}`} aria-labelledby="support-title">
-          <div className={styles.supportInner} data-landing-reveal>
-            <div>
-              <p className={styles.kicker}><Sparkles size={16} aria-hidden /> 03 / SMALL ACTS, BIG DIFFERENCE</p>
-              <h2 id="support-title">A little help<br />goes a long way<span>.</span></h2>
-            </div>
-            <div className={styles.supportCopy}>
-              <p>Not ready to adopt? You can foster, share a listing, or ask the Paws Safe team about other ways to help.</p>
-              <Link href="/contact" className={styles.primary}>Get in touch <ArrowRight size={18} aria-hidden /></Link>
-            </div>
-          </div>
-        </section>
+        <LandingSafety />
+        <LandingFaq />
+        <LandingClosing />
       </main>
       <footer className={styles.footer}>
         <div className={styles.wrap}>
