@@ -245,3 +245,9 @@
 .listingCredits summary:focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 3px; }
 .listingCredits li { margin-block: .22rem; }
 .listingCredits a { text-decoration: underline; }
+
+@media (max-width: 355px) {
+  .galleryControls { gap: .1rem; }
+  .galleryArrow { width: 2rem; height: 2rem; }
+  .galleryDot { width: 1.2rem; }
+}
