@@ -29,8 +29,15 @@
 .hero h1 { font-size: clamp(4rem, 8.2vw, 8.15rem); margin: .23em 0 .24em; }
 .hero h1 .h1Lead, .hero h1 .h1Rest { display: block; color: inherit; }
 .hero h1 .h1Lead { white-space: nowrap; }
-/* Desktop keeps two lines: "Every paw" then "deserves a home." */
-@media (min-width: 1024px) { .hero h1 { font-size: clamp(3rem, 5.1vw, 4.75rem); } }
+/* Desktop keeps two lines at full display size: the copy column is sized to the
+   headline's own width, and the hero widens to leave the photo room beside it. */
+@media (min-width: 1024px) {
+  .heroInner {
+    width: min(calc(100% - 2 * clamp(1rem, 3vw, 4rem)), 1520px);
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: clamp(1.25rem, 2.5vw, 3.25rem);
+  }
+}
 .hero h1 em { font-style: normal; color: var(--ink-accent); }
 .hero h1 span, .landing h2 span { color: var(--primary-dark); }
 .intro { max-width: 27rem; font-size: clamp(1rem, 1.5vw, 1.17rem); line-height: 1.55; font-weight: 700; color: var(--muted); }
