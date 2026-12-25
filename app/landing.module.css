@@ -27,17 +27,18 @@
 .dot { width: .5rem; height: .5rem; border-radius: 50%; flex: none; background: var(--primary); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--primary) 24%, transparent); }
 .hero h1, .landing h2 { font-family: var(--display); font-weight: 800; line-height: .92; letter-spacing: -.054em; color: var(--heading); }
 .hero h1 { font-size: clamp(4rem, 8.2vw, 8.15rem); margin: .23em 0 .24em; }
-.hero h1 .h1Lead, .hero h1 .h1Rest { display: block; color: inherit; }
+.hero h1 .h1Lead, .hero h1 .h1Rest, .hero h1 .h1Tail, .hero h1 .h1ArticleA, .hero h1 .h1ArticleB { display: block; color: inherit; }
 .hero h1 .h1Lead { white-space: nowrap; }
-/* Desktop keeps two lines at full display size: the copy column is sized to the
-   headline's own width, and the hero widens to leave the photo room beside it. */
+.hero h1 .h1ArticleA, .hero h1 .h1ArticleB { display: inline; }
+/* Mobile: Every paw / deserves / a home. */
+.hero h1 .h1ArticleA { display: none; }
+/* Desktop: Every paw / deserves a / home. */
 @media (min-width: 1024px) {
-  .heroInner {
-    width: min(calc(100% - 2 * clamp(1rem, 3vw, 4rem)), 1520px);
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: clamp(1.25rem, 2.5vw, 3.25rem);
-  }
+  .hero h1 .h1ArticleA { display: inline; }
+  .hero h1 .h1ArticleB { display: none; }
 }
+/* Room for the full display size at the widest viewports. */
+@media (min-width: 1500px) { .heroInner { width: min(calc(100% - 2 * var(--gutter)), 1400px); } }
 .hero h1 em { font-style: normal; color: var(--ink-accent); }
 .hero h1 span, .landing h2 span { color: var(--primary-dark); }
 .intro { max-width: 27rem; font-size: clamp(1rem, 1.5vw, 1.17rem); line-height: 1.55; font-weight: 700; color: var(--muted); }
