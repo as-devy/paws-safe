@@ -96,7 +96,7 @@ export default function Home() {
           <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
               <p className={styles.kicker}><span className={styles.dot} /> THE PET REHOMING COMMUNITY</p>
-              <h1 id="landing-title">Every paw<br /> <em>deserves</em><br /> a home<span>.</span></h1>
+              <h1 id="landing-title"><span className={styles.h1Lead}>Every paw</span><span className={styles.h1Rest}><em>deserves</em> a&nbsp;home<span>.</span></span></h1>
               <p className={styles.intro}>Find a pet to adopt, give one a temporary home, or help yours find their next family.</p>
               <div className={styles.actions}>
                 <a href="#meet-the-pets" className={styles.primary}>Meet the pets <ArrowDown size={18} aria-hidden /></a>
