@@ -187,19 +187,37 @@
 .faqItems details[open] p { animation: faqIn .25s ease-out both; }
 @keyframes faqIn { from { opacity: .4; transform: translateY(-.3rem); } to { opacity: 1; transform: none; } }
 
-.closing { position: relative; isolation: isolate; background: var(--primary); color: var(--navy); }
+.closing {
+  --close-ink: #f5f8f6;
+  --close-ink-soft: rgba(245, 248, 246, .74);
+  --close-accent: color-mix(in srgb, var(--primary) 74%, white);
+  position: relative;
+  isolation: isolate;
+  color: var(--close-ink);
+  border-top: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+  background:
+    radial-gradient(118% 145% at 4% -18%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 58%),
+    linear-gradient(158deg, color-mix(in srgb, var(--navy) 68%, var(--navy-soft)) 0%, var(--navy) 55%, #012a3e 100%);
+}
+:global(.dark) .closing {
+  --close-ink: #eef3f2;
+  --close-ink-soft: rgba(238, 243, 242, .7);
+  background:
+    radial-gradient(118% 145% at 4% -18%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 60%),
+    linear-gradient(158deg, color-mix(in srgb, var(--navy) 66%, var(--cream)) 0%, color-mix(in srgb, var(--navy) 52%, var(--cream)) 58%, color-mix(in srgb, var(--navy) 74%, var(--cream)) 100%);
+}
 .closingInner { display: grid; grid-template-columns: 1.15fr .85fr; align-items: end; gap: 1.25rem clamp(1.25rem, 4vw, 4rem); padding-block: clamp(3.25rem, 7.5vw, 7.25rem); }
-.closing h2, .closing .kicker { color: var(--navy); }
-.closing h2 { font-size: clamp(3.55rem, 7.8vw, 7.5rem); }
-.closing h2 span { color: var(--navy-soft); }
-.closingCopy p { font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 800; line-height: 1.44; max-width: 24rem; }
+.closing h2 { color: var(--close-ink); font-size: clamp(3.55rem, 7.8vw, 7.5rem); }
+.closing .kicker { color: color-mix(in srgb, var(--close-accent) 62%, var(--close-ink)); }
+.closing h2 span { color: var(--close-accent); }
+.closingCopy p { color: var(--close-ink-soft); font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 800; line-height: 1.44; max-width: 24rem; }
 .closingActions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.15rem; }
-.closing .primary { background: var(--navy); color: white; }
-.closing .primary:hover { background: var(--navy-soft); color: white; }
-.closing .outline { background: transparent; color: var(--navy); border-color: var(--navy); }
-.closing .outline:hover { background: var(--navy); color: white; }
-.closing :where(a):focus-visible { outline-color: var(--navy); }
-.closingMark { position: absolute; z-index: -1; bottom: -22%; right: -1%; width: min(38vw, 390px); height: auto; opacity: .16; transform: rotate(-15deg); pointer-events: none; }
+.closing .primary { background: var(--close-accent); color: var(--navy); }
+.closing .primary:hover { background: color-mix(in srgb, var(--close-accent) 82%, white); color: var(--navy); }
+.closing .outline { background: transparent; color: var(--close-ink); border-color: color-mix(in srgb, var(--close-ink) 46%, transparent); }
+.closing .outline:hover { background: color-mix(in srgb, var(--close-ink) 13%, transparent); color: var(--close-ink); }
+.closing :where(a):focus-visible { outline-color: var(--close-accent); }
+.closingMark { position: absolute; z-index: -1; bottom: -22%; right: -1%; width: min(38vw, 390px); height: auto; color: var(--close-accent); opacity: .14; transform: rotate(-15deg); pointer-events: none; }
 
 @media (max-width: 740px) {
   .browseHeading, .safetyHeading, .faqGrid, .closingInner { grid-template-columns: 1fr; }
