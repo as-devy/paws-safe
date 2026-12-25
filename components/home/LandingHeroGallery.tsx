@@ -7,7 +7,7 @@ import styles from "@/app/landing.module.css";
 
 const photos = [
   { src: "/imgs/landing-golden-retriever.webp", label: "Golden retriever", alt: "A golden retriever sitting outdoors on a leash", credit: "Shayna Douglas", source: "https://unsplash.com/photos/HnmzEBNebQA", position: "55% 49%" },
-  { src: "/imgs/landing-cat.webp", label: "Cat", alt: "A calico cat looking up from the grass", credit: "Jim", source: "https://unsplash.com/photos/un-chat-debout-dans-lherbe-regardant-la-camera-0QxhOvo78vY", position: "50% 39%" },
+  { src: "/imgs/landing-cat.webp", label: "Cat", alt: "A calico cat looking up from the grass", credit: "Jim", source: "https://unsplash.com/photos/un-chat-debout-dans-lherbe-regardant-la-camera-0QxhOvo78vY", position: "50% 25%" },
   { src: "/imgs/landing-rabbit.webp", label: "Rabbit", alt: "A brown rabbit holding a flower in its mouth in a grassy field", credit: "Gary Bendig", source: "https://unsplash.com/photos/selective-focus-photo-of-brown-rabbit-on-grasses-e7A-8mxRXJg", position: "55% 46%" },
 ] as const;
 

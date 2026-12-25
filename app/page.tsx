@@ -10,6 +10,7 @@ import HeaderClient from "@/components/layout/HeaderClient";
 import HeaderSkeleton from "@/components/layout/HeaderSkeleton";
 import LandingMotion from "@/components/home/LandingMotion";
 import LandingHeroGallery from "@/components/home/LandingHeroGallery";
+import LandingListingCredits from "@/components/home/LandingListingCredits";
 import { loadLandingPets } from "@/components/home/landing-data";
 import { BrowseCategories, LandingFaq, LandingSafety, LandingClosing } from "@/components/home/LandingExtras";
 import styles from "./landing.module.css";
@@ -58,24 +59,27 @@ async function LiveListings() {
   }
 
   return (
-    <div className={styles.cardGrid}>
-      {pets.map((pet, i) => (
-        <Link key={pet.id} href={`/pets/${encodeURIComponent(pet.id)}`} className={styles.petCard} data-landing-reveal data-delay={i}>
-          <div className={styles.petPhoto}>
-            <ListingImage src={pet.img} name={pet.name} />
-            <span className={styles.petTag}>{pet.status === "adoption" ? "Adoption" : "Foster"}</span>
-            {pet.emergency && <span className={styles.petUrgent}>Urgent</span>}
-          </div>
-          <div className={styles.petLabel}>
-            <div>
-              <h3>{pet.name}</h3>
-              <p><span className={styles.petCategory}>{pet.category}</span>{pet.city && ` · ${pet.city}`}</p>
+    <>
+      <div className={styles.cardGrid}>
+        {pets.map((pet, i) => (
+          <Link key={pet.id} href={`/pets/${encodeURIComponent(pet.id)}`} className={styles.petCard} data-landing-reveal data-delay={i}>
+            <div className={styles.petPhoto}>
+              <ListingImage src={pet.img} name={pet.name} />
+              <span className={styles.petTag}>{pet.status === "adoption" ? "Adoption" : "Foster"}</span>
+              {pet.emergency && <span className={styles.petUrgent}>Urgent</span>}
             </div>
-            <ArrowUpRight aria-hidden />
-          </div>
-        </Link>
-      ))}
-    </div>
+            <div className={styles.petLabel}>
+              <div>
+                <h3>{pet.name}</h3>
+                <p><span className={styles.petCategory}>{pet.category}</span>{pet.city && ` · ${pet.city}`}</p>
+              </div>
+              <ArrowUpRight aria-hidden />
+            </div>
+          </Link>
+        ))}
+      </div>
+      <LandingListingCredits photos={pets.map((pet) => pet.img)} className={styles.listingCredits} />
+    </>
   );
 }
 
