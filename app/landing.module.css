@@ -81,13 +81,6 @@
 .empty > svg { color: var(--ink-accent); width: clamp(1.6rem, 4vw, 2.6rem); height: auto; flex: none; }
 .empty h3 { font: 700 clamp(1.3rem, 2.3vw, 1.85rem)/1.15 var(--display); color: var(--heading); }
 .empty p { margin-top: .25rem; color: var(--muted); }
-.scoreboard { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 3fr); gap: 1rem; align-items: center; margin-top: clamp(1.4rem, 3vw, 2.7rem); padding: clamp(1rem, 2.4vw, 1.7rem); border-radius: .8rem; color: var(--heading); background: var(--primary-soft); }
-.scoreTitle { display: flex; align-items: center; gap: .7rem; font-size: .82rem; }
-.scoreboard dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
-.scoreboard dl div { display: flex; flex-direction: column; gap: .3rem; padding-inline-start: clamp(.55rem, 2vw, 1.4rem); border-inline-start: 1px solid var(--line); }
-.scoreboard dt { font-weight: 800; font-size: clamp(.72rem, 1.25vw, .87rem); order: 1; }
-.scoreboard dd { font: 750 clamp(1.75rem, 4vw, 3.2rem)/.9 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
-.statsNotice { font-weight: 700; font-size: .9rem; }
 
 .journey { background: var(--navy); color: white; padding-block: clamp(3.3rem, 7vw, 7rem); }
 .journeyGrid { display: grid; grid-template-columns: .96fr 1.04fr; align-items: center; gap: clamp(2.2rem, 7vw, 7rem); }
@@ -144,8 +137,6 @@
   .pathNumber { display: none; }
   .pathArrow { display: block; }
   .journeyArt { order: 1; max-width: 32rem; margin: .5rem .6rem 0; }
-  .scoreboard { grid-template-columns: 1fr; }
-  .scoreboard dl div:first-child { padding-inline-start: 0; border: 0; }
 }
 @media (max-width: 550px) {
   .sectionLead { flex-wrap: wrap; gap: .9rem; }

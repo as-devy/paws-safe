@@ -9,7 +9,7 @@ import Header from "@/components/layout/Header";
 import HeaderClient from "@/components/layout/HeaderClient";
 import HeaderSkeleton from "@/components/layout/HeaderSkeleton";
 import LandingMotion from "@/components/home/LandingMotion";
-import { loadLandingData } from "@/components/home/landing-data";
+import { loadLandingPets } from "@/components/home/landing-data";
 import styles from "./landing.module.css";
 
 const routes = [
@@ -42,48 +42,38 @@ function ListingImage({ src, name }: { src: string | null; name: string }) {
 }
 
 async function LiveListings() {
-  const { pets, counts } = await loadLandingData();
-  return (
-    <>
-      {pets?.length ? (
-        <div className={styles.cardGrid}>
-          {pets.map((pet, i) => (
-            <Link key={pet.id} href={`/pets/${encodeURIComponent(pet.id)}`} className={styles.petCard} data-landing-reveal data-delay={i}>
-              <div className={styles.petPhoto}>
-                <ListingImage src={pet.img} name={pet.name} />
-                <span className={styles.petTag}>{pet.status === "adoption" ? "Adoption" : "Foster"}</span>
-                {pet.emergency && <span className={styles.petUrgent}>Urgent</span>}
-              </div>
-              <div className={styles.petLabel}>
-                <div>
-                  <h3>{pet.name}</h3>
-                  <p><span className={styles.petCategory}>{pet.category}</span>{pet.city && ` · ${pet.city}`}</p>
-                </div>
-                <ArrowUpRight aria-hidden />
-              </div>
-            </Link>
-          ))}
+  const pets = await loadLandingPets();
+  if (!pets?.length) {
+    return (
+      <div className={styles.empty} data-landing-reveal>
+        <PawPrint aria-hidden />
+        <div>
+          <h3>{pets === null ? "Pet listings are temporarily unavailable" : "No pets are listed right now"}</h3>
+          <p>{pets === null ? "Please check back soon. You can still learn how adoption and fostering work below." : "Check back for new adoption and foster listings."}</p>
         </div>
-      ) : (
-        <div className={styles.empty} data-landing-reveal>
-          <PawPrint aria-hidden />
-          <div>
-            <h3>{pets === null ? "Pet listings are temporarily unavailable" : "No pets are listed right now"}</h3>
-            <p>{pets === null ? "Please check back soon. You can still learn how adoption and fostering work below." : "Check back for new adoption and foster listings."}</p>
-          </div>
-        </div>
-      )}
-      <div className={styles.scoreboard} data-landing-reveal aria-label="Community numbers">
-        <div className={styles.scoreTitle}><span className={styles.dot} /> <strong>Community in numbers</strong></div>
-        {counts ? (
-          <dl>
-            <div><dt>Pets listed</dt><dd>{counts.waiting.toLocaleString("en")}</dd></div>
-            <div><dt>Adoption matches</dt><dd>{counts.adoption.toLocaleString("en")}</dd></div>
-            <div><dt>Foster matches</dt><dd>{counts.foster.toLocaleString("en")}</dd></div>
-          </dl>
-        ) : <p className={styles.statsNotice}>Live counts are temporarily unavailable.</p>}
       </div>
-    </>
+    );
+  }
+
+  return (
+    <div className={styles.cardGrid}>
+      {pets.map((pet, i) => (
+        <Link key={pet.id} href={`/pets/${encodeURIComponent(pet.id)}`} className={styles.petCard} data-landing-reveal data-delay={i}>
+          <div className={styles.petPhoto}>
+            <ListingImage src={pet.img} name={pet.name} />
+            <span className={styles.petTag}>{pet.status === "adoption" ? "Adoption" : "Foster"}</span>
+            {pet.emergency && <span className={styles.petUrgent}>Urgent</span>}
+          </div>
+          <div className={styles.petLabel}>
+            <div>
+              <h3>{pet.name}</h3>
+              <p><span className={styles.petCategory}>{pet.category}</span>{pet.city && ` · ${pet.city}`}</p>
+            </div>
+            <ArrowUpRight aria-hidden />
+          </div>
+        </Link>
+      ))}
+    </div>
   );
 }
 
