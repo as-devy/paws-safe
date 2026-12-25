@@ -117,7 +117,7 @@ export default function LandingHeroGallery() {
       <div className={styles.photoCaption}>
         <div className={styles.galleryControls}>
           {!reducedMotion && (
-            <button type="button" className={styles.galleryArrow} onClick={() => setAutoplay((enabled) => !enabled)} aria-label={autoplay ? "Pause autoplay" : "Resume autoplay"}>
+            <button type="button" className={styles.galleryArrow} onClick={(event) => { setAutoplay((enabled) => !enabled); if (event.detail > 0) event.currentTarget.blur(); }} aria-label={autoplay ? "Pause autoplay" : "Resume autoplay"}>
               {autoplay ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden />}
             </button>
           )}
