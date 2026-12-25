@@ -8,8 +8,8 @@ type ThemeToggleProps = {
 };
 
 export default function ThemeToggle({ className = "" }: ThemeToggleProps) {
-  const { theme, toggleTheme, mounted } = useTheme();
-  const isDark = mounted ? theme === "dark" : false;
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
 
   return (
     <button

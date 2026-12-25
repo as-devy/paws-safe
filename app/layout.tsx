@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { Nunito, Outfit } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { DEFAULT_THEME, readTheme, THEME_KEY } from "@/components/theme/theme";
 import ChatProvider from "@/components/chat/ChatProvider";
 import "./globals.css";
 
@@ -30,8 +31,7 @@ export default async function RootLayout({
   children: ReactNode;
 }>) {
   const cookieStore = await cookies();
-  const themeCookie = cookieStore.get("paws-theme")?.value;
-  const theme = themeCookie === "dark" || themeCookie === "light" ? themeCookie : "light";
+  const theme = readTheme(cookieStore.get(THEME_KEY)?.value) ?? DEFAULT_THEME;
 
   return (
     <html

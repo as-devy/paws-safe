@@ -10,22 +10,36 @@ import {
   type ReactNode,
 } from "react";
 
-export type Theme = "light" | "dark";
+import { DEFAULT_THEME, readTheme, THEME_KEY, type Theme } from "./theme";
 
 type ThemeContextValue = {
   theme: Theme;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
-  mounted: boolean;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "paws-theme";
+function readStoredTheme() {
+  try {
+    return readTheme(localStorage.getItem(THEME_KEY));
+  } catch {
+    // The cookie and the toggle still work when storage is blocked.
+    return undefined;
+  }
+}
+
+function setThemeCookie(theme: Theme) {
+  document.cookie = `${THEME_KEY}=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+}
 
 function persistTheme(theme: Theme) {
-  localStorage.setItem(STORAGE_KEY, theme);
-  document.cookie = `${STORAGE_KEY}=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+  setThemeCookie(theme);
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // The cookie already records the choice for the server render.
+  }
 }
 
 function applyTheme(theme: Theme) {
@@ -35,31 +49,23 @@ function applyTheme(theme: Theme) {
 
 export function ThemeProvider({
   children,
-  initialTheme = "light",
+  initialTheme = DEFAULT_THEME,
 }: {
   children: ReactNode;
   initialTheme?: Theme;
 }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const next: Theme =
-      stored === "light" || stored === "dark"
-        ? stored
-        : initialTheme === "dark" || initialTheme === "light"
-          ? initialTheme
-          : prefersDark
-            ? "dark"
-            : "light";
+    const stored = readStoredTheme();
+    const next = stored ?? initialTheme;
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs with browser/external state after mount or props change; refactor needs UI testing
+    // Keep older localStorage preferences when the server cookie is missing.
+    // Do not record the default as a user choice on an unconfigured browser.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync the server render with a stored browser preference
     setThemeState(next);
     applyTheme(next);
-    persistTheme(next);
-    setMounted(true);
+    if (stored) setThemeCookie(stored);
   }, [initialTheme]);
 
   const setTheme = useCallback((next: Theme) => {
@@ -73,8 +79,8 @@ export function ThemeProvider({
   }, [setTheme, theme]);
 
   const value = useMemo(
-    () => ({ theme, toggleTheme, setTheme, mounted }),
-    [theme, toggleTheme, setTheme, mounted],
+    () => ({ theme, toggleTheme, setTheme }),
+    [theme, toggleTheme, setTheme],
   );
 
   return (
