@@ -121,26 +121,26 @@
 .footerTop nav a:last-child { display: inline-flex; align-items: center; gap: .35rem; }
 .footerBottom { border-top: 1px solid #ffffff36; margin-top: 1.3rem; padding-top: 1rem; color: #ffffffb8; font-size: .85rem; }
 
-.landing :global(.landing-entered) { animation: scrollIn .72s both cubic-bezier(.18, .72, .22, 1); }
-.landing :global(.landing-entered)[data-delay="1"] { animation-delay: .08s; }
-.landing :global(.landing-entered)[data-delay="2"] { animation-delay: .16s; }
+.landing :global(.landing-entered) { animation: scrollIn .9s both cubic-bezier(.22, .61, .36, 1); }
+.landing :global(.landing-entered)[data-delay="1"] { animation-delay: .07s; }
+.landing :global(.landing-entered)[data-delay="2"] { animation-delay: .14s; }
 .landing :global(.landing-entered):focus-within { animation: none; }
-.footer :global(.landing-entered) { animation: scrollIn .72s both cubic-bezier(.18, .72, .22, 1); }
-.landing :global(.landing-entered)[data-delay="3"] { animation-delay: .24s; }
-.landing :global(.landing-entered)[data-delay="4"] { animation-delay: .32s; }
-.landing :global(.landing-entered)[data-delay="5"] { animation-delay: .4s; }
+.footer :global(.landing-entered) { animation: scrollIn .9s both cubic-bezier(.22, .61, .36, 1); }
+.landing :global(.landing-entered)[data-delay="3"] { animation-delay: .21s; }
+.landing :global(.landing-entered)[data-delay="4"] { animation-delay: .28s; }
+.landing :global(.landing-entered)[data-delay="5"] { animation-delay: .35s; }
 .landing :global(.landing-entered)[data-reveal="left"] { animation-name: scrollInLeft; }
 .landing :global(.landing-entered)[data-reveal="right"] { animation-name: scrollInRight; }
 .landing :global(.landing-entered)[data-reveal="scale"] { animation-name: scrollInScale; }
-@keyframes scrollInLeft { from { opacity: .15; transform: translateX(-1.7rem); } to { opacity: 1; transform: none; } }
-@keyframes scrollInRight { from { opacity: .15; transform: translateX(1.7rem); } to { opacity: 1; transform: none; } }
-@keyframes scrollInScale { from { opacity: .15; transform: translateY(.9rem) scale(.955); } to { opacity: 1; transform: none; } }
+@keyframes scrollInLeft { from { opacity: 0; transform: translateX(-1.35rem); } to { opacity: 1; transform: none; } }
+@keyframes scrollInRight { from { opacity: 0; transform: translateX(1.35rem); } to { opacity: 1; transform: none; } }
+@keyframes scrollInScale { from { opacity: 0; transform: translateY(.7rem) scale(.972); } to { opacity: 1; transform: none; } }
 .landing :global([data-landing-parallax]) { translate: 0 var(--landing-drift, 0px); }
 @keyframes heroIn { from { opacity: 0; transform: translateY(1.65rem); } to { opacity: 1; transform: none; } }
 @keyframes photoIn { from { opacity: 0; transform: translateY(1.65rem) rotate(-2deg); } to { opacity: 1; transform: none; } }
 @keyframes photoSettle { from { scale: 1.12; } to { scale: 1; } }
 @keyframes stampIn { from { opacity: 0; transform: translateY(1.7rem) scale(.5) rotate(-25deg); } to { opacity: 1; transform: rotate(10deg); } }
-@keyframes scrollIn { from { opacity: .15; transform: translateY(1.55rem); } to { opacity: 1; transform: none; } }
+@keyframes scrollIn { from { opacity: 0; transform: translateY(1.15rem); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 900px) {
   .path { grid-template-columns: auto 1fr; }

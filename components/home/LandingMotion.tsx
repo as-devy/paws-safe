@@ -29,20 +29,39 @@ export default function LandingMotion() {
     const mutations = new MutationObserver(observe);
     mutations.observe(document.body, { childList: true, subtree: true });
 
-    // Gentle scroll drift for the few decorative pieces that carry it.
+    // Gentle scroll drift for the few decorative pieces that carry it, eased so it glides.
+    const drifters = Array.from(document.querySelectorAll<HTMLElement>("[data-landing-parallax]"));
+    const current = new Map<HTMLElement, number>();
+    const target = new Map<HTMLElement, number>();
     let frame = 0;
-    const drift = () => {
-      frame = 0;
+    const measure = () => {
       const mid = window.innerHeight / 2;
-      document.querySelectorAll<HTMLElement>("[data-landing-parallax]").forEach((item) => {
+      for (const item of drifters) {
         const box = item.getBoundingClientRect();
         const progress = (box.top + box.height / 2 - mid) / window.innerHeight;
-        const shift = Math.max(-1, Math.min(1, progress)) * -16;
-        item.style.setProperty("--landing-drift", `${shift.toFixed(2)}px`);
-      });
+        target.set(item, Math.max(-1, Math.min(1, progress)) * -16);
+      }
     };
-    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(drift); };
-    drift();
+    const glide = () => {
+      frame = 0;
+      let moving = false;
+      for (const item of drifters) {
+        const goal = target.get(item) ?? 0;
+        const now = current.get(item) ?? goal;
+        const next = now + (goal - now) * 0.14;
+        current.set(item, Math.abs(goal - next) < 0.05 ? goal : next);
+        if (current.get(item) !== goal) moving = true;
+        item.style.setProperty("--landing-drift", `${(current.get(item) ?? 0).toFixed(2)}px`);
+      }
+      if (moving) frame = window.requestAnimationFrame(glide);
+    };
+    const onScroll = () => {
+      measure();
+      if (!frame) frame = window.requestAnimationFrame(glide);
+    };
+    measure();
+    current.forEach((_value, item) => current.set(item, target.get(item) ?? 0));
+    glide();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
