@@ -122,6 +122,11 @@
 .footerBottom { border-top: 1px solid #ffffff36; margin-top: 1.3rem; padding-top: 1rem; color: #ffffffb8; font-size: .85rem; }
 
 .landing :global(.landing-entered) { animation: scrollIn .9s both cubic-bezier(.22, .61, .36, 1); }
+/* Armed by the inline script before first paint: unrevealed targets start hidden,
+   so nothing flashes in and then animates. Without JS, or with reduced motion,
+   the class is never added and everything stays visible. */
+:global(html.reveal-armed) .landing :global([data-landing-reveal]:not(.landing-entered)),
+:global(html.reveal-armed) .footer :global([data-landing-reveal]:not(.landing-entered)) { opacity: 0; }
 .landing :global(.landing-entered)[data-delay="1"] { animation-delay: .07s; }
 .landing :global(.landing-entered)[data-delay="2"] { animation-delay: .14s; }
 .landing :global(.landing-entered):focus-within { animation: none; }
