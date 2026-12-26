@@ -19,13 +19,18 @@ export default function LandingMotion() {
     }, { threshold: 0.12 });
 
     const observe = () => {
-      main.querySelectorAll("[data-landing-reveal]").forEach((item) => {
+      document.querySelectorAll("[data-landing-reveal]").forEach((item) => {
         if (seen.has(item)) return;
         seen.add(item);
         observer.observe(item);
       });
     };
-    observe();
+    try {
+      observe();
+    } catch {
+      document.documentElement.classList.remove("reveal-armed");
+      return;
+    }
     const mutations = new MutationObserver(observe);
     mutations.observe(document.body, { childList: true, subtree: true });
 

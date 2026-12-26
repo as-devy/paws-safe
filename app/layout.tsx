@@ -42,6 +42,12 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className="flex min-h-full flex-col" style={{margin: '0 !important'}}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){document.documentElement.classList.add('reveal-armed')}}catch(e){}",
+          }}
+        />
         <ThemeProvider initialTheme={theme}>
           <ChatProvider>{children}</ChatProvider>
         </ThemeProvider>
